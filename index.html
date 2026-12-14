@@ -148,6 +148,16 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .switch .sw-txt{flex:1}
 .switch .sw-txt b{display:block}
 .switch .sw-txt span{font-size:12.5px;color:var(--muted)}
+.disp-grupo{border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:12px;background:var(--panel2)}
+.disp-grupo:last-child{margin-bottom:0}
+.disp-grupo h4{font-size:14.5px;margin-bottom:10px}
+.disp-grupo h4 .badge{margin-left:6px;vertical-align:2px}
+.disp-datas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.disp-conf{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 6px;cursor:pointer}
+.disp-conf input{width:auto;accent-color:var(--red)}
+.disp-marcacao{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.disp-marcacao label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text);padding:7px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.disp-marcacao input{width:auto;accent-color:var(--red)}
 .tabs-mini{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs-mini button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700}
 .tabs-mini button.active{background:var(--red);border-color:var(--red);color:#fff}
@@ -177,6 +187,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   .day.troca::after{display:none}
   .lbl-full{display:none}
   .lbl-curto{display:inline}
+  .disp-marcacao{grid-template-columns:1fr}
   #content{padding:14px 14px 30px}
   header.topbar{padding:12px 14px}
   header.topbar .titles h1{font-size:20px}
@@ -318,14 +329,14 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
       <!-- ================= ROTAÇÃO ================= -->
       <section class="view" id="view-rotacao">
-        <div class="notice blue">O motor de rotação <b>nunca aplica nada sozinho</b>: ele gera uma <b>prévia</b> e só aplica depois que você confirmar na tela. A escala de 12 a 20/12 e o fim de semana 26–27/12 são dados reais e estão travados — a geração começa em <b>21/12/2026</b>.</div>
+        <div class="notice blue">O motor de rotação <b>nunca aplica nada sozinho</b>: ele gera uma <b>prévia</b> e só aplica depois que você confirmar na tela. A escala de 12 a 20/12 e o fim de semana 26–27/12 são dados reais e estão travados — a geração começa em <b>21/12/2026</b>. Marcar ou desmarcar alguém em <b>Dispensas</b> recalcula a prévia na hora, sozinha — mas a escala só vira realidade quando você clicar em "Aplicar esta escala".</div>
         <div class="grid g2">
           <div class="card">
             <h3>🔁 Fila de dias de semana <span class="badge b-info">editável</span></h3>
             <p class="small" style="margin-bottom:10px">Ordem <b>confirmada pelo Luiz em 13/12/2026</b>: Gustavo → Vitor → Maycon → Ronaldy → Diogo → Gabriel. Ajuste aqui se mudar.</p>
             <ol class="queue-list" id="fila-dias"></ol>
             <h3 style="margin-top:18px">🌙 Fila de fins de semana <span class="badge b-info">editável</span></h3>
-            <p class="small" style="margin-bottom:10px">Fins de semana confirmados: Maycon 12–13/12 → Gabriel 19–20/12 → <b>Diogo 26–27/12</b> (confirmado pelo Luiz em 13/12/2026). A ordem dos próximos fins de semana pode ser ajustada aqui.</p>
+            <p class="small" style="margin-bottom:10px">Fins de semana confirmados: Maycon 12–13/12 → Gabriel 19–20/12 → <b>Diogo 26–27/12</b> (confirmado pelo Luiz em 13/12/2026). Ordem dos próximos fins de semana (prévia v2): Gabriel 02–03/01 → Gustavo 09–10/01 → Vitor 16–17/01 → Maycon 23–24/01 → Ronaldy 30–31/01. Ajuste aqui se mudar.</p>
             <ol class="queue-list" id="fila-fds"></ol>
           </div>
           <div class="card">
@@ -337,7 +348,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
             <h3>📅 Gerar prévia da escala</h3>
             <div class="form-grid">
               <div><label>Início (fixo)</label><input type="date" id="prev-inicio" value="2026-12-21" readonly></div>
-              <div><label>Quantas semanas</label><select id="prev-semanas"><option value="2">2 semanas</option><option value="4" selected>4 semanas</option><option value="6">6 semanas</option><option value="8">8 semanas</option></select></div>
+              <div><label>Quantas semanas</label><select id="prev-semanas"><option value="2">2 semanas</option><option value="4">4 semanas</option><option value="6" selected>6 semanas</option><option value="8">8 semanas</option></select></div>
               <div class="full"><button class="btn" id="btn-previa">Gerar prévia</button></div>
             </div>
             <p class="small" style="margin-top:10px">A prévia mostra cada dia com o militar sugerido. Você pode trocar o militar de qualquer dia na prévia antes de aplicar. Dias que já têm escala definida não são sobrescritos.</p>
@@ -346,11 +357,37 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <div style="height:14px"></div>
         <div class="card" id="previa-card" style="display:none">
           <h3>👀 Prévia da escala — <span class="badge b-pendente">NÃO APLICADA</span></h3>
+          <div id="previa-aviso"></div>
           <div id="previa-tabela" style="overflow-x:auto"></div>
           <div class="btnrow">
             <button class="btn green" id="btn-aplicar-previa">✓ Aplicar esta escala</button>
             <button class="btn ghost" id="btn-descartar-previa">Descartar prévia</button>
           </div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="card">
+          <h3>🏖️ Dispensas de Natal e Ano Novo — marcação rápida</h3>
+          <p class="small" style="margin-bottom:10px">Marque quem está de dispensa em cada período: a escala de <b>21/12/2026 em diante é recalculada na hora</b> e a prévia abaixo é atualizada sozinha — sem precisar clicar em "Gerar prévia". A escala real até 20/12 e o fim de semana 26–27/12 (Diogo) nunca mudam. A prévia continua <b>não aplicada</b> até você clicar em "Aplicar esta escala".</p>
+          <div id="dispensa-rapida"></div>
+          <div style="height:14px"></div>
+          <details>
+            <summary style="cursor:pointer;font-weight:700;font-size:14px">⚙️ Edição avançada — dispensas por militar</summary>
+            <p class="small" style="margin:8px 0 10px">Para dispensas fora de Natal/Ano Novo ou com datas diferentes por militar. A marcação rápida acima é o principal — use esta edição só se precisar de um caso específico. Qualquer mudança aqui também recalcula a prévia na hora.</p>
+            <div id="dispensa-lista"></div>
+            <div style="height:14px"></div>
+            <h3 id="dispensa-form-titulo">+ Registrar dispensa</h3>
+            <form id="form-dispensa" style="margin-top:10px">
+              <input type="hidden" id="disp-id">
+              <div class="form-grid">
+                <div><label>Militar</label><select id="disp-militar" required></select></div>
+                <div><label>Tipo</label><select id="disp-tipo"><option>Natal</option><option>Ano Novo</option><option>Outras</option></select></div>
+                <div><label>Início</label><input type="date" id="disp-inicio" required></div>
+                <div><label>Fim</label><input type="date" id="disp-fim" required></div>
+                <div class="full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="disp-confirmado" checked style="width:auto"> Datas confirmadas pelo Luiz</label></div>
+                <div class="full"><div class="btnrow" style="margin-top:0"><button class="btn" type="submit">Salvar dispensa</button><button class="btn ghost" type="button" id="disp-cancelar" style="display:none">Cancelar edição</button></div></div>
+              </div>
+            </form>
+          </details>
         </div>
       </section>
 
@@ -390,7 +427,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
             </div>
             <div style="height:18px"></div>
             <h3>↩️ Redefinir dados</h3>
-            <p class="small" style="margin-bottom:12px">Volta para a escala inicial informada pelo Luiz (12 a 20/12/2026, mais o fim de semana 26–27/12 confirmado em 13/12/2026). Apaga militares cadastrados depois, trocas e prévias aplicadas.</p>
+            <p class="small" style="margin-bottom:12px">Volta para a escala inicial informada pelo Luiz (12 a 20/12/2026, mais o fim de semana 26–27/12 confirmado em 13/12/2026 e as dispensas de Natal/Ano Novo registradas em 14/12/2026). Apaga militares cadastrados depois, trocas, dispensas alteradas e prévias aplicadas.</p>
             <button class="btn ghost" id="btn-reset">Redefinir para a escala inicial</button>
           </div>
           <div class="card">
@@ -400,6 +437,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
             <h3>📌 Decisões pendentes com o Luiz</h3>
             <ul style="font-size:14px;padding-left:18px;line-height:1.7">
               <li>Duração e tipo de serviço; regra de feriado</li>
+              <li><b>Datas da dispensa de Ano Novo</b> (Gabriel, Vitor e Diogo) — provisório 29/12/2026 a 03/01/2027, <b>A CONFIRMAR</b> pelo Luiz</li>
               <li>Hospedagem/publicação do sistema (Netlify — em andamento)</li>
               <li>Nome completo de Sd Vitor e Sd Ronaldy</li>
             </ul>
@@ -413,7 +451,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
           <h3>Sobre o sistema</h3>
           <p style="font-size:14.5px;line-height:1.7">O <b>GRAJ — Controle de Escala de Serviço</b> organiza a escala dos militares do Grêmio Recreativo Antônio João, de Bela Vista/MS: quem está de serviço em cada dia, as trocas e substituições, a rotação automática (com prévia para aprovação) e o histórico de tudo o que foi alterado.</p>
           <p style="font-size:14.5px;line-height:1.7;margin-top:10px">Os dados ficam salvos no navegador deste aparelho. Use <b>Configurações → Exportar backup (JSON)</b> para guardar uma cópia da escala.</p>
-          <p class="small" style="margin-top:14px">Versão 1.1 — 13/12/2026 • Arquivo único (HTML + CSS + JS), sem servidor • Acesso livre, sem senha, conforme decisão do Luiz em 12/12/2026. • Fim de semana 26–27/12 confirmado como Diogo Gil e ordem da fila confirmada em 13/12/2026.</p>
+          <p class="small" style="margin-top:14px">Versão 1.3 — 14/12/2026 • Arquivo único (HTML + CSS + JS), sem servidor • Acesso livre, sem senha, conforme decisão do Luiz em 12/12/2026. • Fim de semana 26–27/12 confirmado como Diogo Gil e ordem da fila confirmada em 13/12/2026. • Dispensas de Natal (23–28/12) registradas em 14/12/2026; dispensa de Ano Novo com datas provisórias 29/12/2026–03/01/2027 A CONFIRMAR. • Marcação rápida de dispensas (Natal/Ano Novo) com recálculo automático da prévia.</p>
         </div>
       </section>
 
@@ -462,10 +500,14 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <script>
 "use strict";
 /* ============================================================
-   GRAJ — Controle de Escala de Serviço (v1.0 — 12/12/2026)
+   GRAJ — Controle de Escala de Serviço (v1.3 — 14/12/2026)
    Arquivo único. Dados em localStorage (chave graj-escala-v1).
    Escala real informada pelo Luiz em 12/12/2026 (12 a 20/12/2026).
    Nomes do print de referência NÃO são usados — eram exemplo.
+   Dispensas de Natal (23–28/12) e de Ano Novo (29/12–03/01, A CONFIRMAR)
+   registradas em 14/12/2026 — o motor pula quem está de dispensa.
+   v1.3: marcação rápida de dispensas (Natal/Ano Novo) na tela de Rotação —
+   marcar/desmarcar ou mudar as datas recalcula a prévia na hora (não aplica).
    ============================================================ */
 const LS_KEY = 'graj-escala-v1';
 const DIA_MS = 86400000;
@@ -505,17 +547,41 @@ function seed(){
       {id:'t2', datas:['2026-12-16'], original:'maycon',  substituto:'gabriel', motivo:'Substituição registrada na escala vigente informada em 12/12/2026', responsavel:'Administração', criadoEm:'2026-12-12T10:00:00'},
       {id:'t3', datas:['2026-12-19','2026-12-20'], original:'gabriel', substituto:'maycon', motivo:'Maycon entrou no lugar do Gabriel no fim de semana do dia 20', responsavel:'Administração', criadoEm:'2026-12-12T10:00:00'}
     ],
+    /* Dispensas informadas pelo Luiz em 14/12/2026.
+       Natal 23–28/12/2026: Gustavo, Ronaldy e Maycon (confirmado).
+       Ano Novo: Gabriel, Vitor e Diogo — intervalo PROVISÓRIO 29/12/2026 a
+       03/01/2027, marcado como A CONFIRMAR até o Luiz informar as datas.
+       Quem está de dispensa não é escalado naquele dia (nem dia de semana,
+       nem sexta anterior, nem fim de semana). */
+    dispensas: [
+      {id:'d-natal-gustavo', militar:'gustavo', inicio:'2026-12-23', fim:'2026-12-28', tipo:'Natal', confirmado:true, criadoEm:'2026-12-14T11:16:00'},
+      {id:'d-natal-ronaldy', militar:'ronaldy', inicio:'2026-12-23', fim:'2026-12-28', tipo:'Natal', confirmado:true, criadoEm:'2026-12-14T11:16:00'},
+      {id:'d-natal-maycon',  militar:'maycon',  inicio:'2026-12-23', fim:'2026-12-28', tipo:'Natal', confirmado:true, criadoEm:'2026-12-14T11:16:00'},
+      {id:'d-anonovo-gabriel', militar:'gabriel', inicio:'2026-12-29', fim:'2027-01-03', tipo:'Ano Novo', confirmado:false, criadoEm:'2026-12-14T11:16:00'},
+      {id:'d-anonovo-vitor',   militar:'vitor',   inicio:'2026-12-29', fim:'2027-01-03', tipo:'Ano Novo', confirmado:false, criadoEm:'2026-12-14T11:16:00'},
+      {id:'d-anonovo-diogo',   militar:'diogo',   inicio:'2026-12-29', fim:'2027-01-03', tipo:'Ano Novo', confirmado:false, criadoEm:'2026-12-14T11:16:00'}
+    ],
+    /* Datas dos grupos de dispensa (marcação rápida na tela de Rotação).
+       Fonte única das datas de cada grupo; os registros acima dizem QUEM está
+       marcado. Editar as datas do grupo atualiza todos os registros do tipo. */
+    dispensaGrupos: {
+      'Natal':    {inicio:'2026-12-23', fim:'2026-12-28', confirmado:true},
+      'Ano Novo': {inicio:'2026-12-29', fim:'2027-01-03', confirmado:false}
+    },
     historico: [
       {quando:'2026-12-12T10:00:00', texto:'Sistema criado com a escala vigente informada pelo Luiz (12 a 20/12/2026).'},
       {quando:'2026-12-12T10:00:00', texto:'Troca registrada: 15/12 (terça) — Vitor → assume Maycon Douglas.'},
       {quando:'2026-12-12T10:00:00', texto:'Troca registrada: 16/12 (quarta) — Maycon Douglas → assume Gabriel Ramires.'},
       {quando:'2026-12-12T10:00:00', texto:'Troca registrada: fim de semana 19–20/12 — Gabriel Ramires → assume Maycon Douglas.'},
       {quando:'2026-12-13T00:33:00', texto:'Ordem da fila de dias de semana confirmada pelo Luiz: Gustavo → Vitor → Maycon → Ronaldy → Diogo → Gabriel (segunda 21/12 é o Gustavo).'},
-      {quando:'2026-12-13T00:33:00', texto:'Fim de semana 26–27/12 confirmado como Diogo Gil — confirma a regra da sexta anterior (Diogo pegou 18/12).'}
+      {quando:'2026-12-13T00:33:00', texto:'Fim de semana 26–27/12 confirmado como Diogo Gil — confirma a regra da sexta anterior (Diogo pegou 18/12).'},
+      {quando:'2026-12-13T00:33:00', texto:'Fila de fins de semana ajustada para a ordem da prévia v2 (Diogo → Gabriel → Gustavo → Vitor → Maycon → Ronaldy).'},
+      {quando:'2026-12-14T11:16:00', texto:'Dispensa de Natal registrada (informada pelo Luiz): Gustavo Ramires, Ronaldy e Maycon Douglas, de 23 a 28/12/2026.'},
+      {quando:'2026-12-14T11:16:00', texto:'Dispensa de Ano Novo registrada (informada pelo Luiz): Gabriel Ramires, Vitor e Diogo Gil — datas provisórias 29/12/2026 a 03/01/2027, A CONFIRMAR.'}
     ],
     config: {
       filaDias: ['gustavo','vitor','maycon','ronaldy','diogo','gabriel'],
-      filaFds:  ['gustavo','vitor','ronaldy','diogo','maycon','gabriel'],
+      filaFds:  ['diogo','gabriel','gustavo','vitor','maycon','ronaldy'],
       sextaAnterior: true,
       descansoPosFds: false,
       sextaConsomeFila: false
@@ -524,10 +590,22 @@ function seed(){
 }
 
 let state = load();
+/* Migração v1.2: a fila de fins de semana passa a seguir a ordem da prévia v2
+   (Diogo → Gabriel → Gustavo → Vitor → Maycon → Ronaldy), que é a ordem
+   confirmada na prática pelos fins de semana reais (Maycon → Gabriel → Diogo).
+   Só migra se a fila ainda for a ordem antiga arbitrária da v1.0; filas já
+   ajustadas à mão na tela de Rotação não são tocadas. */
+(function migrarFilaFds(){
+  const antiga = ['gustavo','vitor','ronaldy','diogo','maycon','gabriel'];
+  if(JSON.stringify(state.config.filaFds)===JSON.stringify(antiga)){
+    state.config.filaFds = ['diogo','gabriel','gustavo','vitor','maycon','ronaldy'];
+    logHist('Fila de fins de semana ajustada para a ordem da prévia v2 (Diogo → Gabriel → Gustavo → Vitor → Maycon → Ronaldy).');
+  }
+})();
 function load(){
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw){ const s = JSON.parse(raw); if(s && s.militares && s.escala) return s; }
+    if(raw){ const s = JSON.parse(raw); if(s && s.militares && s.escala){ if(!s.dispensas) s.dispensas = seed().dispensas; if(!s.dispensaGrupos) s.dispensaGrupos = derivarGrupos(s.dispensas); return s; } }
   }catch(e){ console.warn('localStorage indisponível, usando dados iniciais', e); }
   return seed();
 }
@@ -553,6 +631,56 @@ function mil(id){ return state.militares.find(m=>m.id===id) || null; }
 function nomeMil(id){ const m=mil(id); return m ? m.posto+' '+m.nome : '—'; }
 function guerraMil(id){ const m=mil(id); return m ? (m.guerra||m.nome.split(' ')[0]) : '—'; }
 function esc(str){ return String(str==null?'':str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* ---------- DISPENSAS ---------- */
+/* Dispensa: militar fora da rotação entre inicio e fim (inclusive).
+   tipo: 'Natal' | 'Ano Novo' | 'Outras'. confirmado=false = datas A CONFIRMAR. */
+function dispensasAtivas(k){ return (state.dispensas||[]).filter(d=>k>=d.inicio && k<=d.fim); }
+function emDispensa(id, k){ return (state.dispensas||[]).find(d=>d.militar===id && k>=d.inicio && k<=d.fim) || null; }
+function dispensasDe(id){ return (state.dispensas||[]).filter(d=>d.militar===id); }
+/* ---------- GRUPOS DE DISPENSA (marcação rápida, v1.3) ---------- */
+/* As datas de cada grupo (Natal / Ano Novo) vivem em state.dispensaGrupos;
+   os registros em state.dispensas dizem QUEM está marcado naquele grupo.
+   Mudar as datas do grupo atualiza todos os registros do tipo. */
+function gruposPadrao(){
+  return {
+    'Natal':    {inicio:'2026-12-23', fim:'2026-12-28', confirmado:true},
+    'Ano Novo': {inicio:'2026-12-29', fim:'2027-01-03', confirmado:false}
+  };
+}
+function derivarGrupos(dispensas){
+  const g = gruposPadrao();
+  ['Natal','Ano Novo'].forEach(tipo=>{
+    const recs = (dispensas||[]).filter(d=>d.tipo===tipo);
+    if(recs.length){
+      g[tipo] = {
+        inicio: recs.map(d=>d.inicio).sort()[0],
+        fim: recs.map(d=>d.fim).sort().reverse()[0],
+        confirmado: recs.every(d=>d.confirmado)
+      };
+    }
+  });
+  return g;
+}
+function grupoDatas(tipo){
+  if(state.dispensaGrupos && state.dispensaGrupos[tipo]) return state.dispensaGrupos[tipo];
+  return gruposPadrao()[tipo];
+}
+/* Próximo disponível da fila circular a partir de ptr, pulando quem está de
+   dispensa no dia k (e, opcionalmente, pularId — ex.: descanso pós-fds).
+   Retorna {id, ptr, pulados} — ptr já aponta para depois de quem assumiu. */
+function proximoDisponivel(fila, ptr, k, pularId){
+  const pulados = [];
+  let tent = 0;
+  while(tent < fila.length){
+    const cand = fila[ptr % fila.length];
+    ptr++; tent++;
+    if(pularId && cand===pularId) continue;
+    const disp = emDispensa(cand, k);
+    if(disp){ pulados.push({id:cand, disp:disp}); continue; }
+    return {id:cand, ptr:ptr, pulados:pulados};
+  }
+  return {id:fila[ptr % fila.length], ptr:ptr+1, pulados:pulados};
+}
 function download(nome, conteudo, tipo){
   const blob = new Blob([conteudo], {type: tipo||'text/plain;charset=utf-8'});
   const a = document.createElement('a');
@@ -752,12 +880,17 @@ function abrirDia(k){
   diaModal = k;
   document.getElementById('modal-titulo').textContent = fmtDataLonga(k);
   document.getElementById('modal-sub').textContent = e ? (e.tipo.indexOf('fds')===0 ? 'Serviço de fim de semana (sábado e domingo com o mesmo militar).' : 'Serviço de dia de semana.') : 'Sem escala definida para este dia.';
+  const dispDia = dispensasAtivas(k);
+  const dispHtml = dispDia.length
+    ? '<dt>De dispensa neste dia</dt><dd>'+dispDia.map(d=>esc(nomeMil(d.militar))+' — '+esc(d.tipo)+(d.confirmado ? '' : ' <span class="badge b-pendente">A CONFIRMAR</span>')).join('<br>')+'</dd>'
+    : '';
   document.getElementById('modal-kv').innerHTML = e
     ? '<dt>Militar de serviço</dt><dd>'+esc(nomeMil(e.assume))+'</dd>' +
       '<dt>Escalado original</dt><dd>'+esc(nomeMil(e.orig))+'</dd>' +
       '<dt>Tipo</dt><dd>'+(e.tipo.indexOf('fds')===0 ? 'Fim de semana' : 'Normal') + (e.orig!==e.assume ? ' — com troca' : '') + '</dd>' +
-      (e.orig!==e.assume ? '<dt>Substituição</dt><dd>'+esc(nomeMil(e.orig))+' → '+esc(nomeMil(e.assume))+'</dd>' : '')
-    : '<dt>Status</dt><dd>Pendente de definição</dd>';
+      (e.orig!==e.assume ? '<dt>Substituição</dt><dd>'+esc(nomeMil(e.orig))+' → '+esc(nomeMil(e.assume))+'</dd>' : '') +
+      dispHtml
+    : '<dt>Status</dt><dd>Pendente de definição</dd>' + dispHtml;
   document.getElementById('modal-troca').style.display = e ? '' : 'none';
   document.getElementById('modal-bg').classList.add('open');
 }
@@ -774,11 +907,13 @@ function renderMilitares(){
   document.getElementById('mil-lista').innerHTML = lista.map(m=>{
     const c = contagemMilitar(m.id);
     const prox3 = Object.keys(state.escala).sort().filter(k=>k>=hojeKey() && state.escala[k].assume===m.id).slice(0,3);
+    const disps = dispensasDe(m.id);
     return '<div class="card"><div class="mil-card"><div class="mil-avatar">'+esc((m.guerra||m.nome).slice(0,2).toUpperCase())+'</div>' +
       '<div style="flex:1"><h3>'+esc(m.posto+' '+m.nome)+' '+(m.situacao==='ativo' ? '<span class="badge b-ok">Ativo</span>' : '<span class="badge b-pendente">Inativo</span>')+'</h3>' +
       '<p class="small">Nome de guerra: <b>'+esc(m.guerra||'—')+'</b>'+(m.ident ? ' • ID: '+esc(m.ident) : '')+'</p>' +
       (m.obs ? '<p class="small" style="margin-top:4px">'+esc(m.obs)+'</p>' : '') +
       '<div class="mil-stats"><span>Serviços (dias): <b>'+c.dias+'</b></span><span>Fins de semana: <b>'+c.fds+'</b></span><span>Como substituto: <b>'+c.comoSub+'</b></span><span>Substituído: <b>'+c.comoOrig+'</b></span></div>' +
+      (disps.length ? '<p class="small" style="margin-top:6px">🏖️ Dispensa: '+disps.map(d=>esc(d.tipo)+' '+fmtData(d.inicio)+' a '+fmtData(d.fim)+(d.confirmado?'':' <span class="badge b-pendente">A CONFIRMAR</span>')).join(' • ')+'</p>' : '') +
       '<p class="small" style="margin-top:8px">Próximos serviços: '+(prox3.length ? prox3.map(k=>fmtData(k)).join(', ') : 'nenhum definido')+'</p>' +
       '<div class="btnrow"><button class="btn ghost small" data-mil-editar="'+m.id+'">Editar</button>' +
       '<button class="btn ghost small" data-mil-arq="'+m.id+'">'+(m.situacao==='ativo' ? 'Arquivar' : 'Reativar')+'</button></div>' +
@@ -931,21 +1066,42 @@ function renderRotacao(){
   document.getElementById('cfg-sexta').checked = !!cfg.sextaAnterior;
   document.getElementById('cfg-descanso').checked = !!cfg.descansoPosFds;
   document.getElementById('cfg-sexta-fila').checked = !!cfg.sextaConsomeFila;
+  renderDispensas();
 }
 document.getElementById('cfg-sexta').addEventListener('change', ev=>{ state.config.sextaAnterior = ev.target.checked; save(); });
 document.getElementById('cfg-descanso').addEventListener('change', ev=>{ state.config.descansoPosFds = ev.target.checked; save(); });
 document.getElementById('cfg-sexta-fila').addEventListener('change', ev=>{ state.config.sextaConsomeFila = ev.target.checked; save(); });
 
-function gerarPrevia(){
+/* Cálculo puro da prévia (sem tocar na tela): devolve a lista de dias.
+   Usado tanto pelo botão "Gerar prévia" quanto pelo recálculo automático
+   quando a marcação de dispensas muda. */
+function calcularPrevia(semanas){
   const cfg = state.config;
-  const semanas = parseInt(document.getElementById('prev-semanas').value, 10) || 4;
   const inicio = parseKey('2026-12-21');
   const filaDias = cfg.filaDias.filter(id=>{ const m=mil(id); return m && m.situacao==='ativo'; });
   const filaFds = cfg.filaFds.filter(id=>{ const m=mil(id); return m && m.situacao==='ativo'; });
   if(!filaDias.length || !filaFds.length){ alert('As filas de rotação estão vazias. Confira os militares ativos.'); return; }
-  // pessoas dos fins de semana por semana (índice da semana -> id)
-  const fdsPorSemana = [];
-  for(let s=0;s<semanas+1;s++) fdsPorSemana.push(filaFds[s % filaFds.length]);
+  /* 1) Resolve o militar de cada fim de semana (sábado+domingo): o próximo da
+        fila de fins de semana disponível nos DOIS dias. Quem está de dispensa é
+        pulado e a fila continua a partir do próximo disponível, sem quebrar a ordem. */
+  const fdsPorSemana = [], fdsObs = [];
+  let ptrFds = 0;
+  for(let s=0;s<semanas+1;s++){
+    const seg = new Date(inicio.getTime()+s*7*DIA_MS);
+    const sab = keyOf(new Date(seg.getTime()+5*DIA_MS));
+    const dom = keyOf(new Date(seg.getTime()+6*DIA_MS));
+    let pessoa = null, tent = 0; const pulados = [];
+    while(tent < filaFds.length){
+      const cand = filaFds[ptrFds % filaFds.length];
+      ptrFds++; tent++;
+      const dSab = emDispensa(cand, sab), dDom = emDispensa(cand, dom);
+      if(dSab || dDom){ pulados.push({id:cand, disp:(dSab||dDom)}); continue; }
+      pessoa = cand; break;
+    }
+    if(!pessoa){ pessoa = filaFds[ptrFds % filaFds.length]; ptrFds++; }
+    fdsPorSemana.push(pessoa);
+    fdsObs.push(pulados);
+  }
   const dias = [];
   let ptrDias = 0, fdsAnterior = null;
   for(let s=0;s<semanas;s++){
@@ -956,42 +1112,94 @@ function gerarPrevia(){
       const k = keyOf(d);
       const w = d.getDay();
       let assume = null, tipo = 'normal', obs = '';
-      if(w===6 || w===0){ assume = fdsPessoa; tipo='fds'; }
-      else if(w===5){
-        if(cfg.sextaAnterior){ assume = fdsPorSemana[s+1]; tipo='normal'; obs='sexta do fim de semana seguinte'; }
-        else { assume = filaDias[ptrDias % filaDias.length]; ptrDias++; if(cfg.sextaConsomeFila){} }
-      } else {
-        // segunda a quinta
-        let tentativas = 0;
-        while(tentativas < filaDias.length){
-          const cand = filaDias[ptrDias % filaDias.length];
-          if(cfg.descansoPosFds && fdsAnterior && cand===fdsAnterior){ ptrDias++; tentativas++; continue; }
-          assume = cand; ptrDias++; break;
+      if(w===6 || w===0){
+        assume = fdsPessoa; tipo='fds';
+        if(fdsObs[s].length){
+          obs = 'de dispensa: '+fdsObs[s].map(p=>guerraMil(p.id)).join(', ')+' — assume '+guerraMil(assume);
+          if(fdsObs[s].some(p=>!p.disp.confirmado)) obs += ' • datas da dispensa de Ano Novo A CONFIRMAR';
         }
-        if(!assume){ assume = filaDias[ptrDias % filaDias.length]; ptrDias++; }
+      } else if(w===5){
+        if(cfg.sextaAnterior){
+          const proxFds = fdsPorSemana[s+1];
+          const disp = emDispensa(proxFds, k);
+          const proxFdsAfetado = fdsObs[s+1].some(p=>!p.disp.confirmado);
+          if(!disp){ assume = proxFds; obs='sexta do fim de semana seguinte'; }
+          else {
+            /* Quem pega o fim de semana seguinte está de dispensa nesta sexta:
+               a sexta fica com o próximo disponível da fila de fins de semana
+               (sem consumir a vez de fim de semana dele). */
+            let idx = filaFds.indexOf(proxFds), alt = null, tent = 0, altPulouNaoConf = false;
+            while(tent < filaFds.length){
+              idx = (idx+1) % filaFds.length; tent++;
+              const cand = filaFds[idx];
+              const dAlt = emDispensa(cand, k);
+              if(dAlt){ if(!dAlt.confirmado) altPulouNaoConf = true; continue; }
+              alt = cand; break;
+            }
+            assume = alt || proxFds;
+            obs = 'sexta do fim de semana seguinte — '+guerraMil(proxFds)+' de dispensa, assume '+guerraMil(assume)+' (exceção: a sexta não é do dono do fim de semana)';
+            if(!disp.confirmado || altPulouNaoConf || proxFdsAfetado) obs += ' • datas da dispensa de Ano Novo A CONFIRMAR';
+          }
+          if(proxFdsAfetado && !disp) obs += ' • datas da dispensa de Ano Novo A CONFIRMAR';
+          tipo='normal';
+        } else {
+          const r = proximoDisponivel(filaDias, ptrDias, k, null);
+          assume = r.id; ptrDias = r.ptr;
+          if(r.pulados.length){
+            obs = 'de dispensa: '+r.pulados.map(p=>guerraMil(p.id)).join(', ')+' — assume '+guerraMil(assume);
+            if(r.pulados.some(p=>!p.disp.confirmado)) obs += ' • datas da dispensa de Ano Novo A CONFIRMAR';
+          }
+        }
+      } else {
+        const r = proximoDisponivel(filaDias, ptrDias, k, (cfg.descansoPosFds ? fdsAnterior : null));
+        assume = r.id; ptrDias = r.ptr;
+        if(r.pulados.length){
+          obs = 'de dispensa: '+r.pulados.map(p=>guerraMil(p.id)).join(', ')+' — assume '+guerraMil(assume);
+          if(r.pulados.some(p=>!p.disp.confirmado)) obs += ' • datas da dispensa de Ano Novo A CONFIRMAR';
+        }
       }
       dias.push({data:k, assume, tipo, obs, existente: !!state.escala[k]});
     }
     fdsAnterior = fdsPessoa;
   }
+  return dias;
+}
+
+/* Exibe a prévia calculada. Se automatica=true, a prévia foi recalculada
+   sozinha por uma mudança nas dispensas: não rola a tela e mostra o aviso
+   de atualização automática. A prévia continua NÃO APLICADA. */
+function renderPrevia(dias, automatica){
   previaAtual = dias;
   const card = document.getElementById('previa-card');
   card.style.display = '';
+  /* Aviso quando há dispensas com datas A CONFIRMAR no período da prévia. */
+  const fimPrev = dias.length ? dias[dias.length-1].data : null;
+  const naoConf = (state.dispensas||[]).filter(d=>!d.confirmado && d.inicio<=fimPrev && d.fim>='2026-12-21');
+  let avisoHtml = '';
+  if(automatica) avisoHtml += '<div class="notice green" style="margin-top:10px">🔄 <b>Prévia atualizada automaticamente</b> — a marcação de dispensas mudou e a escala de 21/12 em diante foi recalculada na hora. Ainda <b>não aplicada</b>: confira abaixo e clique em "Aplicar esta escala" quando estiver certo.</div>';
+  if(naoConf.length) avisoHtml += '<div class="notice" style="margin-top:10px">⚠️ <b>Atenção — datas A CONFIRMAR:</b> '+naoConf.map(d=>esc(nomeMil(d.militar))+' — '+esc(d.tipo)+' '+fmtData(d.inicio)+' a '+fmtData(d.fim)+' (provisório)').join('; ')+'. A rotação é contínua: um dia de dispensa desloca os dias seguintes, então a escala pode mudar quando as datas forem confirmadas.</div>';
+  document.getElementById('previa-aviso').innerHTML = avisoHtml;
   let html = '<table><thead><tr><th>Data</th><th>Dia</th><th>Militar sugerido</th><th>Tipo</th><th>Obs.</th></tr></thead><tbody>';
   dias.forEach((dia,idx)=>{
     const d = parseKey(dia.data);
     const opts = state.militares.filter(m=>m.situacao==='ativo').map(m=>'<option value="'+m.id+'"'+(m.id===dia.assume?' selected':'')+'>'+esc(m.posto+' '+m.nome)+'</option>').join('');
+    const dispDia = dispensasAtivas(dia.data);
+    const dispTxt = dispDia.length ? ' 🏖️ De dispensa: '+dispDia.map(x=>esc(guerraMil(x.militar))+(x.confirmado?'':' (A CONFIRMAR)')).join(', ') : '';
     html += '<tr><td>'+fmtData(dia.data)+'</td><td>'+SEMANA[d.getDay()]+'</td>' +
       '<td><select data-previa="'+idx+'" style="padding:6px 8px">'+opts+'</select></td>' +
       '<td>'+(dia.tipo==='fds' ? '<span class="badge b-fds">Fim de semana</span>' : '<span class="badge b-normal">Serviço</span>')+'</td>' +
-      '<td class="small">'+(dia.existente ? '<span class="badge b-pendente">já tem escala — não será sobrescrito</span>' : '') + (dia.obs ? ' '+esc(dia.obs) : '') + '</td></tr>';
+      '<td class="small">'+(dia.existente ? '<span class="badge b-pendente">já tem escala — não será sobrescrito</span>' : '') + (dia.obs ? ' '+esc(dia.obs) : '') + dispTxt + '</td></tr>';
   });
   html += '</tbody></table>';
   document.getElementById('previa-tabela').innerHTML = html;
   document.querySelectorAll('[data-previa]').forEach(sel=>sel.addEventListener('change', ()=>{
     previaAtual[+sel.dataset.previa].assume = sel.value;
   }));
-  card.scrollIntoView({behavior:'smooth'});
+  if(!automatica) card.scrollIntoView({behavior:'smooth'});
+}
+function gerarPrevia(){
+  const semanas = parseInt(document.getElementById('prev-semanas').value, 10) || 6;
+  renderPrevia(calcularPrevia(semanas), false);
 }
 document.getElementById('btn-previa').addEventListener('click', gerarPrevia);
 document.getElementById('btn-descartar-previa').addEventListener('click', ()=>{
@@ -1012,6 +1220,155 @@ document.getElementById('btn-aplicar-previa').addEventListener('click', ()=>{
   document.getElementById('previa-card').style.display='none';
   renderDashboard();
   alert('Escala aplicada: '+novos.length+' dia(s). Confira no calendário.');
+});
+
+/* ---------- DISPENSAS ---------- */
+function renderDispensas(){
+  const el = document.getElementById('dispensa-lista');
+  if(!el) return;
+  renderDispensaRapida();
+  const lista = (state.dispensas||[]).slice().sort((a,b)=>a.inicio.localeCompare(b.inicio) || a.militar.localeCompare(b.militar));
+  el.innerHTML = lista.map(d=>{
+    const m = mil(d.militar);
+    return '<div class="list-row"><div><b>'+esc(m ? m.posto+' '+m.nome : d.militar)+'</b> — '+esc(d.tipo)+
+      '<br><span class="muted">'+fmtData(d.inicio)+' a '+fmtData(d.fim)+'</span> '+
+      (d.confirmado ? '<span class="badge b-ok">Confirmada</span>' : '<span class="badge b-pendente">A CONFIRMAR</span>')+
+      '</div><div style="white-space:nowrap"><button class="btn ghost small" data-disp-editar="'+d.id+'">Editar</button> '+
+      '<button class="btn ghost small" data-disp-remover="'+d.id+'">Remover</button></div></div>';
+  }).join('') || '<p class="empty">Nenhuma dispensa registrada.</p>';
+  document.getElementById('disp-militar').innerHTML = state.militares.filter(m=>m.situacao==='ativo').map(m=>'<option value="'+m.id+'">'+esc(m.posto+' '+m.nome)+'</option>').join('');
+  document.querySelectorAll('[data-disp-editar]').forEach(b=>b.addEventListener('click', ()=>{
+    const d = (state.dispensas||[]).find(x=>x.id===b.dataset.dispEditar); if(!d) return;
+    document.getElementById('disp-id').value = d.id;
+    document.getElementById('disp-militar').value = d.militar;
+    document.getElementById('disp-tipo').value = d.tipo;
+    document.getElementById('disp-inicio').value = d.inicio;
+    document.getElementById('disp-fim').value = d.fim;
+    document.getElementById('disp-confirmado').checked = !!d.confirmado;
+    document.getElementById('dispensa-form-titulo').textContent = 'Editar dispensa';
+    document.getElementById('disp-cancelar').style.display = '';
+    document.getElementById('form-dispensa').scrollIntoView({behavior:'smooth'});
+  }));
+  document.querySelectorAll('[data-disp-remover]').forEach(b=>b.addEventListener('click', ()=>{
+    const d = (state.dispensas||[]).find(x=>x.id===b.dataset.dispRemover); if(!d) return;
+    if(!confirm('Remover a dispensa de '+nomeMil(d.militar)+' ('+fmtData(d.inicio)+' a '+fmtData(d.fim)+')? A rotação volta a escalá-lo normalmente.')) return;
+    state.dispensas = state.dispensas.filter(x=>x.id!==d.id);
+    logHist('Dispensa removida: '+nomeMil(d.militar)+' ('+d.tipo+', '+fmtData(d.inicio)+' a '+fmtData(d.fim)+'). Escala recalculada automaticamente.');
+    save(); aposMudancaDispensa();
+  }));
+}
+/* ---------- MARCAÇÃO RÁPIDA DE DISPENSAS (v1.3) ---------- */
+/* Dois grupos — Natal e Ano Novo — com datas editáveis e um interruptor por
+   militar. Qualquer mudança (marcar/desmarcar, datas, confirmação) salva,
+   registra no histórico e RECALCULA A PRÉVIA NA HORA, exibindo-a atualizada
+   sem precisar de "Gerar prévia". A prévia continua NÃO APLICADA até o
+   Luiz clicar em "Aplicar esta escala"; a escala real até 20/12 e o fim de
+   semana 26–27/12 nunca mudam. */
+const DISPENSA_GRUPOS = [
+  {tipo:'Natal',    titulo:'🎄 Dispensa de Natal'},
+  {tipo:'Ano Novo', titulo:'🎆 Dispensa de Ano Novo'}
+];
+function renderDispensaRapida(){
+  const el = document.getElementById('dispensa-rapida');
+  if(!el) return;
+  el.innerHTML = DISPENSA_GRUPOS.map(g=>{
+    const gd = grupoDatas(g.tipo);
+    const ativos = state.militares.filter(m=>m.situacao==='ativo');
+    const checks = ativos.map(m=>{
+      const marcado = (state.dispensas||[]).some(d=>d.tipo===g.tipo && d.militar===m.id);
+      return '<label><input type="checkbox" data-disp-grupo="'+g.tipo+'" data-disp-mil="'+m.id+'"'+(marcado?' checked':'')+'> '+esc(m.posto+' '+m.nome)+'</label>';
+    }).join('');
+    return '<div class="disp-grupo"><h4>'+g.titulo+' '+(gd.confirmado ? '<span class="badge b-ok">Datas confirmadas</span>' : '<span class="badge b-pendente">Datas A CONFIRMAR — ajuste aqui</span>')+'</h4>' +
+      '<div class="disp-datas"><div><label>Início</label><input type="date" data-disp-grupo-data="'+g.tipo+'" data-disp-campo="inicio" value="'+gd.inicio+'"></div>' +
+      '<div><label>Fim</label><input type="date" data-disp-grupo-data="'+g.tipo+'" data-disp-campo="fim" value="'+gd.fim+'"></div></div>' +
+      '<label class="disp-conf"><input type="checkbox" data-disp-grupo-conf="'+g.tipo+'"'+(gd.confirmado?' checked':'')+'> Datas confirmadas pelo Luiz</label>' +
+      '<div class="disp-marcacao">'+checks+'</div></div>';
+  }).join('');
+  el.querySelectorAll('[data-disp-mil]').forEach(cb=>cb.addEventListener('change', ()=>alternarDispensaGrupo(cb.dataset.dispGrupo, cb.dataset.dispMil, cb.checked)));
+  el.querySelectorAll('[data-disp-grupo-data]').forEach(inp=>inp.addEventListener('change', ()=>alterarDatasGrupo(inp.dataset.dispGrupoData, inp.dataset.dispCampo, inp.value)));
+  el.querySelectorAll('[data-disp-grupo-conf]').forEach(cb=>cb.addEventListener('change', ()=>confirmarGrupoDispensa(cb.dataset.dispGrupoConf, cb.checked)));
+}
+function alternarDispensaGrupo(tipo, milId, marcar){
+  const gd = grupoDatas(tipo);
+  if(marcar){
+    const ja = (state.dispensas||[]).find(d=>d.tipo===tipo && d.militar===milId);
+    if(!ja){
+      state.dispensas = state.dispensas||[];
+      state.dispensas.push({id:'d-'+tipo.toLowerCase().replace(/[^a-z]/g,'')+'-'+milId+'-'+Date.now(), militar:milId, tipo:tipo, inicio:gd.inicio, fim:gd.fim, confirmado:gd.confirmado, criadoEm:new Date().toISOString()});
+    }
+    logHist('Dispensa de '+tipo+': '+nomeMil(milId)+' MARCADO ('+fmtData(gd.inicio)+' a '+fmtData(gd.fim)+(gd.confirmado?'':', datas A CONFIRMAR')+'). Escala recalculada automaticamente.');
+  } else {
+    const antes = (state.dispensas||[]).length;
+    state.dispensas = (state.dispensas||[]).filter(d=>!(d.tipo===tipo && d.militar===milId));
+    if(state.dispensas.length!==antes) logHist('Dispensa de '+tipo+': '+nomeMil(milId)+' DESMARCADO. Escala recalculada automaticamente.');
+  }
+  save();
+  aposMudancaDispensa();
+}
+function alterarDatasGrupo(tipo, campo, valor){
+  if(!valor) return;
+  const gd = grupoDatas(tipo);
+  const novoInicio = campo==='inicio' ? valor : gd.inicio;
+  const novoFim = campo==='fim' ? valor : gd.fim;
+  if(novoFim < novoInicio){ alert('A data de fim não pode ser anterior ao início.'); renderDispensaRapida(); return; }
+  state.dispensaGrupos = state.dispensaGrupos || derivarGrupos(state.dispensas);
+  state.dispensaGrupos[tipo] = {inicio:novoInicio, fim:novoFim, confirmado:gd.confirmado};
+  const recs = (state.dispensas||[]).filter(d=>d.tipo===tipo);
+  recs.forEach(d=>{ d.inicio = novoInicio; d.fim = novoFim; });
+  logHist('Dispensa de '+tipo+': datas alteradas para '+fmtData(novoInicio)+' a '+fmtData(novoFim)+' ('+recs.length+' militar(es) marcado(s)). Escala recalculada automaticamente.');
+  save();
+  aposMudancaDispensa();
+}
+function confirmarGrupoDispensa(tipo, confirmado){
+  state.dispensaGrupos = state.dispensaGrupos || derivarGrupos(state.dispensas);
+  state.dispensaGrupos[tipo].confirmado = confirmado;
+  (state.dispensas||[]).filter(d=>d.tipo===tipo).forEach(d=>{ d.confirmado = confirmado; });
+  logHist('Dispensa de '+tipo+': datas marcadas como '+(confirmado?'confirmadas':'A CONFIRMAR')+' pelo Luiz. Escala recalculada automaticamente.');
+  save();
+  aposMudancaDispensa();
+}
+/* Qualquer mudança de dispensa (rápida ou avançada) recalcula a prévia
+   na hora e a exibe atualizada — sem tocar na escala aplicada. */
+function aposMudancaDispensa(){
+  renderDispensas();
+  const semanas = parseInt(document.getElementById('prev-semanas').value, 10) || 6;
+  renderPrevia(calcularPrevia(semanas), true);
+}
+document.getElementById('form-dispensa').addEventListener('submit', ev=>{
+  ev.preventDefault();
+  const id = document.getElementById('disp-id').value;
+  const dados = {
+    militar: document.getElementById('disp-militar').value,
+    tipo: document.getElementById('disp-tipo').value,
+    inicio: document.getElementById('disp-inicio').value,
+    fim: document.getElementById('disp-fim').value,
+    confirmado: document.getElementById('disp-confirmado').checked
+  };
+  if(!dados.militar || !dados.inicio || !dados.fim){ alert('Preencha militar, início e fim.'); return; }
+  if(dados.fim < dados.inicio){ alert('A data de fim não pode ser anterior ao início.'); return; }
+  if(id){
+    const d = (state.dispensas||[]).find(x=>x.id===id); if(!d) return;
+    Object.assign(d, dados);
+    logHist('Dispensa atualizada: '+nomeMil(d.militar)+' ('+d.tipo+', '+fmtData(d.inicio)+' a '+fmtData(d.fim)+(d.confirmado?'':', datas A CONFIRMAR')+').');
+  } else {
+    state.dispensas = state.dispensas||[];
+    state.dispensas.push({id:'d'+Date.now(), militar:dados.militar, tipo:dados.tipo, inicio:dados.inicio, fim:dados.fim, confirmado:dados.confirmado, criadoEm:new Date().toISOString()});
+    logHist('Dispensa registrada: '+nomeMil(dados.militar)+' ('+dados.tipo+', '+fmtData(dados.inicio)+' a '+fmtData(dados.fim)+(dados.confirmado?'':', datas A CONFIRMAR')+').');
+  }
+  save();
+  document.getElementById('disp-id').value='';
+  document.getElementById('dispensa-form-titulo').textContent = '+ Registrar dispensa';
+  document.getElementById('disp-cancelar').style.display='none';
+  document.getElementById('form-dispensa').reset();
+  document.getElementById('disp-confirmado').checked = true;
+  aposMudancaDispensa();
+});
+document.getElementById('disp-cancelar').addEventListener('click', ()=>{
+  document.getElementById('disp-id').value='';
+  document.getElementById('dispensa-form-titulo').textContent = '+ Registrar dispensa';
+  document.getElementById('disp-cancelar').style.display='none';
+  document.getElementById('form-dispensa').reset();
+  document.getElementById('disp-confirmado').checked = true;
 });
 
 /* ---------- RELATÓRIOS ---------- */
@@ -1101,7 +1458,10 @@ document.getElementById('import-file').addEventListener('change', ev=>{
       const s = JSON.parse(rd.result);
       if(!s.militares || !s.escala || !s.config) throw new Error('formato inválido');
       if(!confirm('Importar este backup? Os dados atuais serão substituídos.')) return;
-      state = s; save();
+      state = s;
+      if(!state.dispensas) state.dispensas = seed().dispensas;
+      if(!state.dispensaGrupos) state.dispensaGrupos = derivarGrupos(state.dispensas);
+      save();
       logHist('Backup JSON importado.');
       save();
       renderDashboard();
